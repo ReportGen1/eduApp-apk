@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Dashboard</title>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+    :root { --bg:#f4f6fb; --card:#fff; --text:#1f2937; --muted:#6b7280; --accent:#2563eb; --line:#e5e7eb; --ok:#16a34a; --warn:#d97706; }
+    @media (prefers-color-scheme: dark) {
+        :root { --bg:#111827; --card:#1f2937; --text:#f3f4f6; --muted:#9ca3af; --accent:#60a5fa; --line:#374151; }
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    header { padding:16px; background:var(--accent); color:#fff; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    header a { color:#fff; text-decoration:none; font-weight:600; }
+    header h1 { margin:0; font-size:20px; flex:1; }
+    main { max-width:900px; margin:0 auto; padding:16px; }
+    .toolbar { display:flex; gap:8px; align-items:center; margin-bottom:14px; flex-wrap:wrap; }
+    select { padding:8px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:16px; }
+    .stat, .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+    .stat .n { font-size:28px; font-weight:700; }
+    .stat .l { color:var(--muted); font-size:13px; margin-top:2px; }
+    .card { margin-bottom:16px; }
+    .card h2 { margin:0 0 10px; font-size:16px; }
+    .row { display:flex; align-items:center; gap:10px; margin:6px 0; font-size:14px; }
+    .row .name { width:110px; flex:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .bar { flex:1; height:10px; background:var(--line); border-radius:999px; overflow:hidden; }
+    .bar > span { display:block; height:100%; background:var(--accent); }
+    .row .v { width:40px; text-align:right; flex:none; color:var(--muted); }
+    .links { display:flex; gap:10px; flex-wrap:wrap; }
+    .links a { background:var(--accent); color:#fff; text-decoration:none; padding:10px 14px; border-radius:10px; font-weight:600; }
+    #msg { text-align:center; color:var(--muted); padding:30px 0; }
+    .muted { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+    <a href="./">&larr; Back</a>
+    <h1>📊 School Dashboard</h1>
+</header>
+<main>
+    <div id="msg">Loading…</div>
+    <div id="content" style="display:none">
+        <div class="toolbar">
+            <label for="sessionSel">Session:</label>
+            <select id="sessionSel"></select>
+            <label for="termSel">Term:</label>
+            <select id="termSel"></select>
+        </div>
+        <div class="grid" id="stats"></div>
+        <div class="card"><h2>Students per class</h2><div id="perClass"></div></div>
+                <div class="card"><h2>Recently generated reports</h2><div id="reports"></div></div>
+        <div class="card"><h2>Recently published results</h2><div id="published"></div></div>
+        <div class="card"><h2>Quick links</h2>
+            <div class="links">
+                <a href="timetable.html">🗓️ Lesson timetable</a>
+                <a href="result-checker.html">🔎 Check result</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+var WEBSITE_ID = APP_CONFIG.WEBSITE_ID;
+var CONTEXT_KEY = "schoolmanager_academic_context";
+var client = supabase.createClient(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_KEY);
+var TERMS = ["First Term", "Second Term", "Third Term"];
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+async function fetchAll(build) {
+    var out = [], from = 0, size = 1000;
+    for (;;) {
+        var r = await build().range(from, from + size - 1);
+        if (r.error) throw r.error;
+        out = out.concat(r.data || []);
+        if (!r.data || r.data.length < size) break;
+        from += size;
+    }
+    return out;
+}
+function addStat(n, label) {
+    var s = el("div", "stat"); s.appendChild(el("div", "n", String(n))); s.appendChild(el("div", "l", label));
+    document.getElementById("stats").appendChild(s);
+}
+function listBox(id, rows, empty) {
+    var box = document.getElementById(id); box.innerHTML = "";
+    if (!rows.length) { box.appendChild(el("p", "muted", empty)); return; }
+    rows.forEach(function (r) {
+        var d = el("div"); d.style.cssText = "border-top:1px solid var(--line);padding:8px 0";
+        d.appendChild(el("strong", "", r.title)); d.appendChild(el("div", "muted", r.sub)); box.appendChild(d);
+    });
+}
+function render(state) {
+    var session = document.getElementById("sessionSel").value;
+    var term = document.getElementById("termSel").value;
+    var students = state.students.filter(function (s) { return s.session === session; });
+    var perClass = {}, boys = 0, girls = 0;
+    students.forEach(function (s) {
+        perClass[s.class_name] = (perClass[s.class_name] || 0) + 1;
+        var g = String(s.gender || "").trim().charAt(0).toUpperCase();
+        if (g === "M") boys++; else if (g === "F") girls++;
+    });
+    var inScope = function (r) { return r.session === session && (term === "All" || r.term === term || r.term === "Cumulative"); };
+    var gen = state.generated.filter(inScope), pub = state.published.filter(inScope);
+    var stats = document.getElementById("stats"); stats.innerHTML = "";
+    addStat(state.classes.length, "Classes");
+    addStat(students.length, "Students (" + session + ")");
+    addStat(boys + " / " + girls, "Boys / Girls");
+    addStat(state.subjects, "School subjects");
+    addStat(gen.length, "Reports generated");
+    addStat(pub.length, "Results published");
+    var box = document.getElementById("perClass"); box.innerHTML = "";
+    var names = state.classes.map(function (c) { return c.class_name; });
+    Object.keys(perClass).forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); });
+    var max = Math.max.apply(null, [1].concat(names.map(function (n) { return perClass[n] || 0; })));
+    if (!names.length) box.appendChild(el("p", "muted", "No classes yet."));
+    names.forEach(function (n) {
+        var count = perClass[n] || 0, row = el("div", "row");
+        row.appendChild(el("div", "name", n));
+        var bar = el("div", "bar"), fill = el("span"); fill.style.width = (count / max * 100) + "%";
+        bar.appendChild(fill); row.appendChild(bar); row.appendChild(el("div", "v", String(count))); box.appendChild(row);
+    });
+    listBox("reports", gen.slice(0, 10).map(function (r) {
+        return { title: r.student_name, sub: [r.class_name, r.term, r.session, r.average != null ? "Avg " + r.average : ""].filter(Boolean).join(" · ") };
+    }), "No reports generated for this selection yet.");
+    listBox("published", pub.slice(0, 10).map(function (r) {
+        return { title: r.student_name, sub: [r.class_name, r.term, r.session].filter(Boolean).join(" · ") };
+    }), "No results published for this selection yet.");
+}
+(async function () {
+    var msg = document.getElementById("msg");
+    try {
+        var sess = await client.auth.getSession();
+        var user = sess.data && sess.data.session && sess.data.session.user;
+        if (!user) { msg.textContent = "Please sign in on the home page first."; return; }
+        var res = await Promise.all([
+            client.from("school_classes").select("class_name").eq("user_id", user.id).eq("website_id", WEBSITE_ID).order("class_name"),
+            fetchAll(function () { return client.from("class_students").select("class_name, session, gender").eq("owner_user_id", user.id).eq("website_id", WEBSITE_ID); }),
+            client.from("school_profile").select("subjects").eq("owner_user_id", user.id).eq("website_id", WEBSITE_ID).maybeSingle(),
+            fetchAll(function () { return client.from("generated_reports").select("student_name, class_name, session, term, average, generated_at").eq("owner_user_id", user.id).eq("website_id", WEBSITE_ID).order("generated_at", { ascending: false }); }).catch(function () { return []; }),
+            fetchAll(function () { return client.from("published_results").select("student_name, class_name, session, term, published_at").eq("owner_user_id", user.id).eq("website_id", WEBSITE_ID).order("published_at", { ascending: false }); }).catch(function () { return []; })
+        ]);
+        var subj = res[2].data && res[2].data.subjects;
+        var state = { classes: res[0].data || [], students: res[1], generated: res[3], published: res[4],
+            subjects: Array.isArray(subj) ? subj.length : (subj && typeof subj === "object" ? Object.keys(subj).length : 0) };
+        var sessions = [];
+        state.students.concat(state.generated, state.published).forEach(function (s) { if (s.session && sessions.indexOf(s.session) < 0) sessions.push(s.session); });
+        sessions.sort().reverse();
+        var saved = {}; try { saved = JSON.parse(localStorage.getItem(CONTEXT_KEY) || "{}") || {}; } catch (e) {}
+        if (!sessions.length) sessions.push(saved.session || "No session");
+        var sel = document.getElementById("sessionSel");
+        sessions.forEach(function (s) { var o = el("option", "", s); o.value = s; sel.appendChild(o); });
+        if (saved.session && sessions.indexOf(saved.session) >= 0) sel.value = saved.session;
+        sel.addEventListener("change", function () { render(state); });
+        var termSel = document.getElementById("termSel");
+        ["All"].concat(TERMS).forEach(function (t) { var o = el("option", "", t === "All" ? "All terms" : t); o.value = t; termSel.appendChild(o); });
+        termSel.value = (saved.term && TERMS.indexOf(saved.term) >= 0) ? saved.term : "All";
+        termSel.addEventListener("change", function () { render(state); });
+        render(state);
+        msg.style.display = "none"; document.getElementById("content").style.display = "block";
+    } catch (e) { console.error(e); msg.textContent = "Could not load the dashboard. Check your internet and try again."; }
+})();
+</script>
+</body>
+</html>

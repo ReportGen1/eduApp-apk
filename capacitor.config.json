@@ -1,0 +1,6 @@
+{
+  "appId": "com.schoolmanager.app",
+  "appName": "School Manager",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

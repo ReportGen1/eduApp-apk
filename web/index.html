@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>School Manager</title>
+
+
+    <!-- =========================================
+         YOUR CSS
+    ========================================= -->
+
+    <link
+        rel="stylesheet"
+        href="style.css?v=1"
+    >
+
+
+    <!-- =========================================
+         SHEETJS
+    ========================================= -->
+
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+
+    
+
+<style>
+/* School information */
+#schoolInformationSection input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#schoolLogoPreview img {
+    max-width: 120px;
+    max-height: 120px;
+}
+
+.student-passport-photo {
+    width: 72px;
+    height: 90px;
+    object-fit: cover;
+    display: block;
+    border: 1px solid #c8c8c8;
+    border-radius: 4px;
+    margin-top: 4px;
+}
+
+@media print {
+    .student-passport-photo {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}
+
+/* Logo on generated report */
+.school-logo-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.school-logo {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    display: block;
+}
+
+/* Student passport photo in the report header (top right) */
+.student-passport-container {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.student-passport-container .student-passport-photo {
+    width: 72px;
+    height: 90px;
+    object-fit: cover;
+    display: block;
+    border: 1px solid #c8c8c8;
+    border-radius: 4px;
+    background: #fff;
+}
+
+@media print {
+    .student-passport-container .student-passport-photo {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}
+</style>
+
+<!-- =========================================
+         LANDING PAGE FONTS
+    ========================================= -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================
+   LANDING PAGE — design tokens
+   A report-card / school-ledger visual language:
+   manila paper, ink navy, blackboard green,
+   and a red marking-pen accent used once, boldly.
+========================================= */
+:root {
+    --srg-ink: #1B2A4A;
+    --srg-ink-soft: #4A4636;
+    --srg-paper: #FFFDF8;
+    --srg-manila: #99eac8;
+    --srg-manila-deep: #DCC98F;
+    --srg-line: #D8CBA0;
+    --srg-red: #AE2E1F;
+    --srg-red-deep: #8C2419;
+    --srg-green: #24413A;
+    --srg-radius: 6px;
+}
+
+.srg-landing, .srg-landing * {
+    box-sizing: border-box;
+}
+
+.srg-landing {
+    font-family: 'Public Sans', system-ui, sans-serif;
+    color: var(--srg-ink-soft);
+    background: var(--srg-paper);
+}
+
+.srg-landing h1,
+.srg-landing h2,
+.srg-landing h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    color: var(--srg-ink);
+    font-weight: 600;
+    line-height: 1.15;
+    margin: 0;
+}
+
+.srg-section-title {
+    font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+    margin-bottom: 28px;
+}
+
+/* ---------- HERO ---------- */
+
+.srg-hero {
+    background: linear-gradient(180deg, var(--srg-manila) 0%, var(--srg-paper) 100%);
+    border-bottom: 1px solid var(--srg-line);
+    padding: 56px 24px 64px;
+}
+
+.srg-hero-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 48px;
+    align-items: center;
+}
+
+.srg-hero-text {
+    max-width: 46ch;
+}
+
+.srg-hero-badge {
+    display: inline-block;
+    font-size: 0.95rem;
+    color: var(--srg-green);
+    background: rgba(36, 65, 58, 0.08);
+    border: 1px solid rgba(36, 65, 58, 0.25);
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+}
+
+.srg-hero-title {
+    font-size: clamp(2.1rem, 1.6rem + 2vw, 3.1rem);
+    letter-spacing: -0.01em;
+}
+
+.srg-hero-lede {
+    font-size: 1.15rem;
+    line-height: 1.55;
+    margin-top: 18px;
+    color: var(--srg-ink-soft);
+}
+
+.srg-hero-actions {
+    display: flex;
+    gap: 14px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.srg-btn {
+    display: inline-block;
+    font-family: 'Public Sans', system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 13px 26px;
+    border-radius: var(--srg-radius);
+    text-decoration: none;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.srg-btn:hover {
+    transform: translateY(-1px);
+}
+
+.srg-btn-primary {
+    background: var(--srg-red);
+    color: #FFFDF8;
+}
+
+.srg-btn-primary:hover {
+    background: var(--srg-red-deep);
+}
+
+.srg-btn-ghost {
+    background: transparent;
+    color: var(--srg-ink);
+    border-color: var(--srg-ink);
+}
+
+.srg-btn-ghost:hover {
+    background: rgba(27, 42, 74, 0.06);
+}
+
+/* ---------- HERO MOCK REPORT CARD ---------- */
+
+.srg-mock-card {
+    background: var(--srg-paper);
+    border: 1px solid var(--srg-line);
+    border-radius: var(--srg-radius);
+    box-shadow: 0 18px 40px -20px rgba(27, 42, 74, 0.35);
+    padding: 22px 24px 26px;
+    position: relative;
+    transform: rotate(-1.2deg);
+}
+
+.srg-mock-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 2px solid var(--srg-ink);
+    padding-bottom: 10px;
+    padding-right: 58px;
+    margin-bottom: 12px;
+}
+
+.srg-mock-card-header h3 {
+    font-size: 1.05rem;
+}
+
+.srg-mock-card-header span {
+    font-size: 0.85rem;
+    color: var(--srg-ink-soft);
+}
+
+.srg-mock-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 10px;
+    font-size: 0.9rem;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--srg-line);
+}
+
+.srg-mock-row span:nth-child(2) {
+    color: var(--srg-ink-soft);
+}
+
+.srg-mock-row span:nth-child(3) {
+    font-weight: 600;
+    color: var(--srg-ink);
+    min-width: 2ch;
+    text-align: right;
+}
+
+.srg-mock-position {
+    margin-top: 14px;
+    font-size: 0.9rem;
+    color: var(--srg-ink-soft);
+}
+
+.srg-stamp {
+    position: absolute;
+    top: -14px;
+    right: -10px;
+    width: 84px;
+    height: 84px;
+    border: 3px solid var(--srg-red);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--srg-red);
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.03em;
+    transform: rotate(11deg);
+    background: rgba(255, 253, 248, 0.85);
+}
+
+/* ---------- FEATURE LEDGER ---------- */
+
+.srg-ledger {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 64px 24px 20px;
+}
+
+.srg-ledger-table {
+    border-top: 2px solid var(--srg-ink);
+}
+
+.srg-ledger-row {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 24px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--srg-line);
+}
+
+.srg-ledger-subject {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    color: var(--srg-ink);
+    font-size: 1.05rem;
+}
+
+.srg-ledger-cell p {
+    margin: 0;
+    line-height: 1.55;
+}
+
+/* ---------- HOW IT WORKS ---------- */
+
+.srg-steps {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 56px 24px 64px;
+}
+
+.srg-steps-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px 40px;
+}
+
+.srg-steps-list li {
+    display: flex;
+    gap: 16px;
+}
+
+.srg-step-number {
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--srg-green);
+    color: var(--srg-paper);
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+}
+
+.srg-steps-list h3 {
+    font-size: 1.05rem;
+    margin-bottom: 6px;
+}
+
+.srg-steps-list p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* ---------- GET STARTED / AUTH ---------- */
+
+.srg-get-started {
+    background: var(--srg-manila);
+    border-top: 1px solid var(--srg-line);
+    border-bottom: 1px solid var(--srg-line);
+    padding: 60px 24px;
+}
+
+.srg-get-started-inner {
+    max-width: 480px;
+    margin: 0 auto;
+    background: var(--srg-paper);
+    border: 1px solid var(--srg-line);
+    border-radius: var(--srg-radius);
+    padding: 36px 32px 32px;
+    box-shadow: 0 18px 40px -24px rgba(27, 42, 74, 0.35);
+}
+
+.srg-get-started-inner h2 {
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+}
+
+.srg-get-started-inner > p {
+    color: var(--srg-ink-soft);
+    margin: 0 0 22px;
+    line-height: 1.5;
+}
+
+.srg-get-started-inner input[type="email"],
+.srg-get-started-inner input[type="password"],
+.srg-get-started-inner #signupExtra input {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: 'Public Sans', system-ui, sans-serif;
+    font-size: 1rem;
+    padding: 11px 13px;
+    border: 1.5px solid var(--srg-line);
+    border-radius: var(--srg-radius);
+    background: var(--srg-paper);
+    color: var(--srg-ink);
+    margin-bottom: 14px;
+}
+
+.srg-get-started-inner input:focus {
+    outline: 2px solid var(--srg-green);
+    outline-offset: 1px;
+    border-color: var(--srg-green);
+}
+
+.srg-get-started-inner .srg-auth-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+}
+
+.srg-get-started-inner button,
+.srg-get-started-inner .forgot-button {
+    font-family: 'Public Sans', system-ui, sans-serif;
+}
+
+.srg-get-started-inner #signUpButton,
+.srg-get-started-inner #signInButton {
+    flex: 1;
+    min-width: 140px;
+    padding: 12px 18px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: var(--srg-radius);
+    border: 1.5px solid transparent;
+    cursor: pointer;
+}
+
+.srg-get-started-inner #signUpButton {
+    background: var(--srg-red);
+    color: #FFFDF8;
+}
+
+.srg-get-started-inner #signUpButton:hover {
+    background: var(--srg-red-deep);
+}
+
+.srg-get-started-inner #signInButton {
+    background: transparent;
+    color: var(--srg-ink);
+    border-color: var(--srg-ink);
+}
+
+.srg-get-started-inner #signInButton:hover {
+    background: rgba(27, 42, 74, 0.06);
+}
+
+.srg-get-started-inner .forgot-button,
+.srg-get-started-inner #forgotPasswordButton {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 0.9rem;
+    color: var(--srg-ink-soft);
+    text-decoration: underline;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+.srg-landing p,
+.srg-landing h1 {
+    overflow-wrap: break-word;
+}
+
+@media (max-width: 820px) {
+    .srg-hero-inner {
+        grid-template-columns: 1fr;
+    }
+    .srg-hero-text {
+        max-width: none;
+    }
+    .srg-mock-card {
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
+        transform: rotate(0deg);
+    }
+    .srg-ledger-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+    .srg-steps-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .srg-stamp {
+        width: 64px;
+        height: 64px;
+        font-size: 0.78rem;
+        top: -10px;
+        right: -6px;
+    }
+    .srg-mock-card-header {
+        padding-right: 46px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+}
+
+/* =========================================
+   TOP BAR + HAMBURGER MENU
+   The hamburger opens a dropdown on every screen
+   size. Signed out it lists the landing sections;
+   signed in it lists the workspace steps.
+========================================= */
+html {
+    scroll-behavior: smooth;
+}
+
+#srg-features,
+#srg-how-it-works,
+#srg-parents,
+#authSection,
+#contactSection,
+#schoolInformationSection,
+#srg-step-0,
+#staffManagementSection,
+#studentRosterSection,
+#srg-step-1b,
+#srg-step-1c,
+#cumulativeSection,
+#srg-step-2,
+#reportSection,
+#publishResultsSection {
+    scroll-margin-top: 72px;
+}
+
+.srg-topbar,
+.srg-topbar * {
+    box-sizing: border-box;
+}
+
+.srg-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--srg-paper);
+    border-bottom: 1px solid var(--srg-line);
+    font-family: 'Public Sans', system-ui, sans-serif;
+}
+
+.srg-topbar-inner {
+    position: relative;
+    max-width: 1080px;
+    height: 60px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.srg-brand {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--srg-ink);
+    text-decoration: none;
+}
+
+.srg-menu-toggle {
+    display: flex;
+    width: 44px;
+    height: 44px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 1px solid var(--srg-line);
+    border-radius: var(--srg-radius);
+    box-shadow: none;
+    cursor: pointer;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.srg-menu-toggle span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: var(--srg-ink);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.srg-menu-toggle[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+.srg-menu-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+}
+
+.srg-menu-toggle[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
+.srg-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 24px;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    list-style: none;
+    margin: 0;
+    padding: 8px 12px 14px;
+    background: var(--srg-paper);
+    border: 1px solid var(--srg-line);
+    border-radius: 0 0 var(--srg-radius) var(--srg-radius);
+    box-shadow: 0 8px 16px rgba(27, 42, 74, 0.12);
+}
+
+.srg-menu.srg-open {
+    display: block;
+}
+
+.srg-menu li {
+    margin: 0;
+    padding: 0;
+}
+
+.srg-menu a {
+    display: block;
+    padding: 13px 12px;
+    color: var(--srg-ink);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: var(--srg-radius);
+}
+
+.srg-menu a:hover,
+.srg-menu a:focus-visible {
+    background: var(--srg-manila);
+}
+
+.srg-menu-label {
+    padding: 10px 12px 4px;
+    color: var(--srg-ink-soft);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.srg-menu a.srg-menu-cta {
+    margin-top: 6px;
+    background: var(--srg-red);
+    color: #fff;
+    text-align: center;
+}
+
+.srg-menu a.srg-menu-cta:hover,
+.srg-menu a.srg-menu-cta:focus-visible {
+    background: var(--srg-red-deep);
+}
+
+/* Which group shows depends on whether the teacher is signed in. */
+.srg-group-app {
+    display: none;
+}
+
+.srg-in .srg-group-app {
+    display: block;
+}
+
+.srg-in .srg-group-home {
+    display: none;
+}
+
+@media (max-width: 820px) {
+
+    .srg-topbar-inner {
+        padding: 0 16px;
+    }
+
+    .srg-menu {
+        left: 0;
+        right: 0;
+        width: auto;
+        max-width: none;
+        border-left: 0;
+        border-right: 0;
+        border-radius: 0;
+    }
+
+}
+
+
+/* =========================================
+   PARENTS & STUDENTS (menu + landing block)
+========================================= */
+.srg-menu a.srg-menu-public {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.srg-menu a.srg-menu-public small {
+    display: block;
+    font-weight: 400;
+    font-size: 0.8rem;
+    color: var(--srg-ink-soft);
+}
+
+.srg-portal {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 48px 24px 8px;
+}
+
+.srg-portal-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 520px);
+    gap: 16px;
+}
+
+.srg-portal-card {
+    display: block;
+    background: var(--srg-paper);
+    border: 1px solid var(--srg-line);
+    border-top: 3px solid var(--srg-green);
+    border-radius: var(--srg-radius);
+    padding: 18px 20px;
+    text-decoration: none;
+    color: var(--srg-ink-soft);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.srg-portal-card:hover,
+.srg-portal-card:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px -14px rgba(27, 42, 74, 0.45);
+}
+
+.srg-portal-card strong {
+    display: block;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.1rem;
+    color: var(--srg-ink);
+    margin-bottom: 4px;
+}
+
+.srg-portal-card span {
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+
+
+
+.srg-menu li.srg-menu-note {
+    margin: 6px 0 0;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--srg-ink-soft);
+    background: var(--srg-manila);
+    border-radius: var(--srg-radius);
+}
+
+.srg-portal-note {
+    border-top-color: var(--srg-line);
+}
+
+@media (max-width: 820px) {
+    .srg-portal-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================
+   STAFF ROLES
+========================================= */
+.srg-staff-join {
+    margin-top: 14px;
+    text-align: center;
+}
+
+.srg-staff-join a {
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+#staffJoinPanel {
+    margin-top: 12px;
+    text-align: left;
+}
+
+#staffJoinPanel input {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+}
+
+.srg-staff-card {
+    margin: 10px 0;
+    padding: 12px;
+    border: 1px solid var(--srg-line);
+    border-radius: var(--srg-radius);
+    background: #fff;
+}
+
+.srg-staff-card ul {
+    margin: 8px 0;
+    padding-left: 20px;
+}
+
+.srg-staff-add select,
+.srg-staff-add input {
+    margin: 4px 4px 4px 0;
+    max-width: 100%;
+}
+
+.srg-staff-actions {
+    margin-top: 8px;
+}
+
+#schoolJoinCode {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+/* Staff see only the sections their role needs. */
+/* Never shown to staff. */
+body.srg-staff-mode .srg-owner-only,
+body.srg-staff-mode #schoolInformationSection,
+body.srg-staff-mode #srg-step-0,
+body.srg-staff-mode #subscriptionStatus,
+body.srg-staff-mode #renewUpgradeButton {
+    display: none !important;
+}
+
+/* Report pages: form masters only, and only while the school's
+   report subscription is active. */
+body.srg-staff-mode:not(.srg-role-formmaster) #srg-step-1c,
+body.srg-staff-mode:not(.srg-role-formmaster) #cumulativeSection,
+body.srg-staff-mode:not(.srg-role-formmaster) #srg-step-2,
+body.srg-staff-mode:not(.srg-role-formmaster) #reportSection,
+body.srg-staff-mode:not(.srg-role-formmaster) #publishResultsSection,
+body.srg-staff-mode.srg-no-allowance #srg-step-1c,
+body.srg-staff-mode.srg-no-allowance #cumulativeSection,
+body.srg-staff-mode.srg-no-allowance #srg-step-2,
+body.srg-staff-mode.srg-no-allowance #reportSection,
+body.srg-staff-mode.srg-no-allowance #publishResultsSection {
+    display: none !important;
+}
+
+body.srg-staff-mode:not(.srg-role-formmaster) #classListTools {
+    display: none !important;
+}
+
+/* Step 1B: subject teachers, and form masters of a Pre Basic / Basic class
+   (the script adds srg-subject-entry to the body for those form masters). */
+body.srg-staff-mode:not(.srg-role-subject):not(.srg-subject-entry) #srg-step-1b {
+    display: none !important;
+}
+</style>
+
+
+<style>
+/* =========================================
+   PAGES: guidelines, contact, workspace pages
+========================================= */
+.srg-page-off { display: none !important; }
+
+.srg-page-public { display: none; }
+.srg-page-public.srg-page-on { display: block; }
+#srg-guidelines .srg-landing { display: block !important; }
+
+#srg-guidelines,
+#srgContactPage,
+#srgWorkspaceHome,
+#srg-schools,
+#subscriptionPlans,
+#srgPageBar {
+    scroll-margin-top: 72px;
+}
+
+.srg-guide-intro {
+    background: linear-gradient(180deg, var(--srg-manila) 0%, var(--srg-paper) 100%);
+    border-bottom: 1px solid var(--srg-line);
+    padding: 40px 24px 44px;
+}
+
+.srg-guide-intro-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+.srg-guide-intro .srg-hero-lede {
+    max-width: 62ch;
+}
+
+.srg-guide-intro .srg-btn {
+    margin-bottom: 22px;
+    padding: 9px 18px;
+    font-size: 0.92rem;
+}
+
+.srg-guide-cta {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 8px 24px 56px;
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.srg-contact-wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 16px 8px;
+}
+
+.srg-contact-wrap .srg-btn {
+    margin-bottom: 16px;
+    padding: 9px 18px;
+    font-size: 0.92rem;
+    font-family: 'Public Sans', system-ui, sans-serif;
+}
+
+.srg-pagebar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin: 0 0 14px;
+    font-family: 'Public Sans', system-ui, sans-serif;
+}
+
+.srg-pagebar a {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1.5px solid var(--srg-ink);
+    border-radius: var(--srg-radius);
+    color: var(--srg-ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+
+.srg-pagebar a:hover {
+    background: rgba(27, 42, 74, 0.06);
+}
+
+.srg-pagebar span {
+    font-weight: 700;
+    color: var(--srg-ink);
+}
+
+.srg-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.srg-tile {
+    display: block;
+    padding: 16px 18px;
+    border: 1px solid var(--srg-line);
+    border-radius: var(--srg-radius);
+    background: var(--srg-paper);
+    color: var(--srg-ink);
+    text-decoration: none;
+    font-family: 'Public Sans', system-ui, sans-serif;
+    font-weight: 600;
+    line-height: 1.3;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.srg-tile:hover,
+.srg-tile:focus-visible {
+    border-color: var(--srg-ink);
+    transform: translateY(-1px);
+}
+
+.srg-menu a[aria-current="page"] {
+    font-weight: 700;
+    text-decoration: underline;
+}
+</style>
+
+</head>
+
+<body>
+<nav class="srg-topbar" aria-label="Main navigation"><div class="srg-topbar-inner">
+<a href="#" class="srg-brand">School Manager</a>
+<button type="button" class="srg-menu-toggle" id="srgMenuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="srgMenu"><span></span><span></span><span></span></button>
+<ul class="srg-menu" id="srgMenu">
+<li><a href="result-checker.html" class="srg-menu-public">🔎 Check result</a></li>
+<li class="srg-group-home"><a href="#authSection" class="srg-menu-cta">Sign in / Sign up</a></li>
+<li class="srg-group-app srg-menu-label">Your workspace</li>
+<li class="srg-group-app"><a href="dashboard.html">📊 Dashboard</a></li>
+<li class="srg-group-app"><a href="#subjectManager">📚 School subjects</a></li>
+<li class="srg-group-app"><a href="#schoolInformationSection">🏫 School information</a></li>
+<li class="srg-group-app"><a href="#srg-step-0">🏷️ Manage classes</a></li>
+<li class="srg-group-app"><a href="timetable.html">🗓️ Lesson time table</a></li>
+<li class="srg-group-app"><a href="#studentRosterSection">👥 Class list</a></li>
+<li class="srg-group-app"><a href="#attendanceSection">✅ Students attendance</a></li>
+<li class="srg-group-app"><a href="#srg-step-1b">📝 Subject templates</a></li>
+<li class="srg-group-app"><a href="#srg-step-1c">📥 Download master template</a></li>
+<li class="srg-group-app"><a href="#cumulativeSection">📊 Annual / Cumulative</a></li>
+<li class="srg-group-app"><a href="#autoCommentManager">💬 Automatic comments</a></li>
+<li class="srg-group-app"><a href="#promotionSection">🎓 Promotion</a></li>
+<li class="srg-group-app"><a href="#srg-step-2">📤 Upload template & generate reports</a></li>
+<li class="srg-group-app"><a href="#publishResultsSection">🌐 Publish results</a></li>
+<li class="srg-group-app"><a href="result-checker.html">🔎 Check result (public page)</a></li>
+</ul></div></nav>
+
+<section id="authSection" class="card srg-get-started"><div class="srg-get-started-inner">
+<h2>Get started</h2>
+<p id="authMessage">Create an account, or sign in if you already have one.</p>
+<input type="email" id="email" placeholder="Email address" autocomplete="email">
+<input type="password" id="password" placeholder="Password (min. 6 characters)" autocomplete="current-password">
+<div class="srg-auth-buttons"><button id="signUpButton">Create Account</button><button id="signInButton">Sign in</button></div>
+<button type="button" class="forgot-button" id="forgotPasswordButton" onclick="forgotPassword()">Forgot Password?</button>
+<p id="authStatus"></p>
+</div></section>
+
+<div id="resetPasswordSection" class="card" style="display:none; max-width:480px; margin:20px auto; padding:20px;">
+<h2>Reset Password</h2>
+<p>Enter your new password below.</p>
+<input type="password" id="newPassword" placeholder="New password" autocomplete="new-password">
+<input type="password" id="confirmNewPassword" placeholder="Confirm new password" autocomplete="new-password">
+<button type="button" onclick="updatePassword()">Update Password</button>
+</div>
+
+<div
+        id="appSection"
+        style="display:none;"
+    >
+
+
+        <header>
+
+            <h1>
+                SCHOOL MANAGER
+            </h1>
+
+
+            <p>
+                Generate student report sheets
+                from an Excel template with one click
+            </p>
+
+
+            
+
+            <button id="logoutButton">
+
+                Logout
+
+            </button>
+
+        </header>
+
+
+
+        <main>
+
+            <div class="card" id="staffRoleBanner" style="display: none;"></div>
+
+            <!-- Back bar shown on every workspace page -->
+            <div id="srgPageBar" class="srg-pagebar srg-page-off">
+                <a href="#srg-workspace">&larr; Workspace</a>
+                <span id="srgPageTitle"></span>
+            </div>
+
+            <!-- =========================================
+                 WORKSPACE HOME (page links are built from the menu)
+            ========================================= -->
+
+            <section class="card" id="srgWorkspaceHome">
+                <h2>Workspace</h2>
+                <p>Choose what you want to work on. Each one opens on its own page.</p>
+                <div class="srg-tiles" id="srgTiles"></div>
+            </section>
+
+
+
+
+            <!-- =========================================
+                 SCHOOL INFORMATION
+            ========================================= -->
+
+            <section
+                class="card"
+                id="schoolInformationSection"
+            >
+
+                <h2>
+                    🏫 School Information
+                </h2>
+
+                <p>
+                    Enter your school information and upload
+                    the school logo. This information will appear
+                    on every generated student report.
+                </p>
+
+
+                <label for="schoolNameInput">
+                    <strong>School Name</strong>
+                </label>
+
+                <input
+                    type="text"
+                    id="schoolNameInput"
+                    placeholder="Enter school name"
+                >
+
+
+                <label
+                    for="schoolAddressInput"
+                    style="display:block; margin-top:15px;"
+                >
+                    <strong>School Address</strong>
+                </label>
+
+                <input
+                    type="text"
+                    id="schoolAddressInput"
+                    placeholder="Enter school address"
+                >
+
+
+                <label
+                    for="schoolLogoInput"
+                    style="display:block; margin-top:15px;"
+                >
+                    <strong>School Logo</strong>
+                </label>
+
+                <input
+                    type="file"
+                    id="schoolLogoInput"
+                    accept="image/png,image/jpeg,image/jpg,image/webp"
+                >
+
+
+                <div
+                    id="schoolLogoPreview"
+                    style="margin-top:15px;"
+                ></div>
+
+
+                <button
+                    type="button"
+                    id="removeSchoolLogo"
+                    style="display:none; margin-top:10px;"
+                >
+                    Remove Logo
+                </button>
+
+
+                <label style="display:block; margin-top:20px;">
+                    <strong>Report Outlook</strong>
+                </label>
+
+                <p style="margin:4px 0 0;">
+                    Choose how your generated student reports look.
+                    The preview below uses sample data.
+                </p>
+
+                <div id="reportOutlookPicker"></div>
+
+                <p
+                    id="reportOutlookStatus"
+                    style="margin-top:8px;"
+                ></p>
+
+                <div id="reportOutlookPreview"></div>
+
+
+                <button
+                    type="button"
+                    id="saveSchoolInformation"
+                    style="margin-top:15px;"
+                >
+                    Save School Information
+                </button>
+
+
+                <p
+                    id="schoolInformationStatus"
+                    style="margin-top:10px;"
+                ></p>
+
+            </section>
+
+
+
+            <!-- =================================
+                 STEP 0: MANAGE CLASSES
+            ================================= -->
+
+            <section class="card" id="srg-step-0">
+
+                <h2>
+                    Step 0: Manage Classes
+                </h2>
+
+                <p>
+                    Add every class/arm your school uses (e.g. "SS2 Science 1").
+                    Add each one once here — everyone then picks it from a
+                    dropdown everywhere else, so typos and inconsistent
+                    spelling/capitalization can't split one class's data
+                    into two. Each class also has a level (Pre Basic, Basic or
+                    Post Basic) so its templates only list the subjects taught
+                    at that level.
+                </p>
+
+                <label for="newClassNameInput" style="display:block; margin-top:10px;">
+                    <strong>New Class</strong>
+                </label>
+
+                <input
+                    type="text"
+                    id="newClassNameInput"
+                    placeholder="e.g. SS2 Science 1"
+                >
+
+                <div id="classLevelRow" style="margin-top:10px;">
+                    <label for="newClassLevelSelect" style="display:block;">
+                        <strong>Level</strong>
+                    </label>
+
+                    <select id="newClassLevelSelect">
+                        <option value="">-- Select Level --</option>
+                        <option value="Pre Basic">Pre Basic</option>
+                        <option value="Basic">Basic</option>
+                        <option value="Post Basic">Post Basic</option>
+                    </select>
+                </div>
+
+                <button id="addClassButton" style="margin-top:10px;">
+                    Add Class
+                </button>
+
+                <p id="classManagerStatus" style="margin-top:10px;"></p>
+
+                <div id="classListContainer" style="margin-top:10px;"></div>
+
+            </section>
+
+
+            <!-- =================================
+                 STAFF ACCESS (owner only)
+            ================================= -->
+
+            
+
+
+            <!-- =================================
+                 STEP 1A: MASTER STUDENT CLASS LIST
+            ================================= -->
+
+            <section class="card" id="studentRosterSection">
+
+                <h2>Step 1A: Master Student Class List</h2>
+
+                <p>
+                    Choose the Academic Session, Term and Class. This becomes the
+                    context for everything below. Download the Class List Template,
+                    enter each student's name (Admission No is optional &mdash; use it
+                    only to tell apart two students with the same name), then upload it.
+                    The names are filled automatically into every subject sheet in
+                    Step 1B and into the General Master Template in Step 1C.
+                </p>
+
+                <label for="academicSessionSelect" style="display:block; margin-top:10px;">
+                    <strong>Academic Session</strong>
+                </label>
+                <select id="academicSessionSelect" style="margin-bottom:10px;"></select>
+
+                <label for="academicTermSelect" style="display:block; margin-top:10px;">
+                    <strong>Term</strong>
+                </label>
+                <select id="academicTermSelect" style="margin-bottom:10px;"></select>
+
+                <label for="classNameSelect" style="display:block; margin-top:10px;">
+                    <strong>Class</strong>
+                </label>
+                <select id="classNameSelect" style="margin-bottom:10px;">
+                    <option value="">-- Select Class --</option>
+                </select>
+
+                <p style="font-size:0.85em; opacity:0.8;">
+                    Don't see your class? Add it in Step 0 above first.
+                </p>
+
+                <p class="context-banner" style="font-weight:bold; margin:8px 0 14px;"></p>
+
+                <div id="classListTools">
+                <button type="button" id="downloadClassListTemplate">
+                    📥 Download Class List Template
+                </button>
+
+                <div style="margin-top:15px;">
+                    <label for="classListFile"><strong>Select Completed Class List</strong></label>
+                    <input type="file" id="classListFile" accept=".xlsx,.xls" style="display:block; margin-top:7px;">
+                    <button type="button" id="uploadClassListButton" style="margin-top:10px;">
+                        ⬆️ Upload Class List
+                    </button>
+                </div>
+                </div>
+
+                <p id="rosterStatus" style="margin-top:10px; font-weight:600;"></p>
+
+                <div id="studentPhotoTools" style="margin-top:18px; padding:14px; border:1px solid #d8cba0; border-radius:8px; background:#fffdf8;">
+                    <h3 style="margin:0 0 8px;">📷 Student Passport Photos</h3>
+                    <p style="margin:0 0 10px; font-size:0.9em;">
+                        Add an optional passport photograph for each student. Photos are stored only in this browser/device and are <strong>not uploaded to Supabase</strong>.
+                        Use a clear JPG, PNG or WebP image.
+                    </p>
+                    <div id="studentPhotoManager"></div>
+                    <p id="studentPhotoStatus" style="margin:10px 0 0; font-weight:600;"></p>
+                </div>
+
+            </section>
+
+
+            <!-- =================================
+                 STEP 1B: PER-SUBJECT TEMPLATES
+            ================================= -->
+
+            <section class="card" id="srg-step-1b">
+
+                <h2>Step 1B: Student Information &amp; Subject Templates</h2>
+
+                <p class="context-banner" style="font-weight:bold; margin:8px 0;"></p>
+
+                <div id="studentPreviewContainer"></div>
+
+                <p style="margin-top:10px;">
+                    The downloaded subject template already contains the Student Name
+                    and Admission No. from the class list above. The subject teacher only
+                    enters 1st CA, 2nd CA and Exams, then uploads the file here. Scores
+                    are saved separately for each Session and Term.
+                </p>
+
+                <label for="subjectTemplateSelect" style="display:block; margin-top:10px;">
+                    <strong>Subject</strong>
+                </label>
+
+                <select id="subjectTemplateSelect"></select>
+
+                <button id="downloadSubjectTemplate" style="margin-top:10px;">
+                    Download Subject Template
+                </button>
+
+                <label for="subjectTemplateFile" style="display:block; margin-top:15px;">
+                    <strong>Upload Completed Subject Template</strong>
+                </label>
+
+                <input
+                    type="file"
+                    id="subjectTemplateFile"
+                    accept=".xlsx,.xls"
+                >
+
+                <p id="subjectTemplateStatus" style="margin-top:10px;"></p>
+
+            </section>
+
+
+            <!-- =================================
+                 STEP 1C: GENERAL MASTER TEMPLATE
+            ================================= -->
+
+            <section class="card" id="srg-step-1c">
+
+                <h2>Step 1C: Download Master Template</h2>
+
+                <p class="context-banner" style="font-weight:bold; margin:8px 0;"></p>
+
+                <p>
+                    Download the General Master Excel Template. It contains the class
+                    list and every subject score already uploaded by subject teachers
+                    for the selected Session and Term. Fill in anything missing, then
+                    upload the completed file in Step 2.
+                </p>
+
+                <button id="downloadTemplate">
+                    📥 Download Master Excel Template
+                </button>
+
+            </section>
+
+
+            <!-- =================================
+                 ANNUAL / CUMULATIVE PERFORMANCE
+            ================================= -->
+
+            <section class="card" id="cumulativeSection">
+
+                <h2>📊 Annual / Cumulative Performance</h2>
+
+                <p class="context-banner" data-context="annual" style="font-weight:bold; margin:8px 0;"></p>
+
+                <p>
+                    Combines the First, Second and Third Term scores saved for the
+                    selected Class and Session. Cumulative is the average of the terms
+                    that have scores. Click Show Cumulative Performance, pick a student from the
+                    list to generate one report, or generate every student's report at once. 
+                </p>
+
+                <button type="button" id="showCumulativeButton">Show Cumulative Performance</button>
+                <button type="button" id="downloadCumulativeButton">Download Cumulative Excel</button>
+
+                <div style="margin-top:12px;">
+                    <button type="button" id="generateCumulativeReportButton">
+                        📄 Generate Cumulative Report (selected student)
+                    </button>
+                    <button type="button" id="generateAllCumulativeReportsButton">
+                        📄 Generate All Cumulative Reports
+                    </button>
+                </div>
+                <div style="margin-top:12px;">
+                    <button type="button" id="publishCumulativeResultButton">
+                        🌐 Publish Cumulative Result Online (selected student)
+                    </button>
+                    <button type="button" id="publishAllCumulativeResultsButton">
+                        🌐 Publish All Cumulative Results Online
+                    </button>
+                </div>
+                <div id="cumulativePublishInfo" style="display:none; margin-top:15px;"></div>
+
+                <select id="cumulativeStudentSelect" style="display:none; margin-top:10px;"></select>
+
+                <p id="cumulativeStatus" style="margin-top:10px;"></p>
+
+                <div id="cumulativeResult" style="overflow-x:auto;"></div>
+
+            </section>
+
+
+
+            <!-- =================================
+                 STEP 2
+            ================================= -->
+
+            <section class="card" id="srg-step-2">
+
+                <h2>
+                    Step 2: Upload Completed Master Template
+                </h2>
+
+              <p>
+                    After completing the General Master Excel Template, upload it here to load the
+                    final class results into the report generator.
+                </p>
+
+
+                <input
+                    type="file"
+                    id="excelFile"
+                    accept=".xlsx,.xls"
+                >
+
+
+                <p id="fileStatus"></p>
+
+            </section>
+
+
+
+            <!-- =================================
+                 STEP 3
+            ================================= -->
+
+            <section
+                class="card"
+                id="reportSection"
+                style="display:none;"
+            >
+
+                <h2>
+                    Step 3: Generate Report
+                </h2>
+
+
+                <div class="selection-area">
+
+
+                    <label for="studentSelect">
+
+                        Select Student:
+
+                    </label>
+
+
+                    <select id="studentSelect">
+
+                        <option value="">
+
+                            -- Select Student --
+
+                        </option>
+
+                    </select>
+
+
+                    
+
+                    <button id="generateReport">
+
+                        Generate Report
+
+                    </button>
+
+
+                    <button id="generateAll">
+
+                        Generate All Reports
+
+                    </button>
+
+                  <button id="generateMasterSheet" type="button">Generate Master Sheet</button>
+
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =================================
+                 PUBLISH RESULTS ONLINE
+            ================================= -->
+
+            <section
+                class="card"
+                id="publishResultsSection"
+            >
+
+                <h2>
+                    🌐 Publish Results Online
+                </h2>
+
+                <p>
+                    Publish a student's result to the secure Online Result Checker
+                    so the student or parent can check the result using the
+                    generated PIN. The result will use the information already
+                    loaded into this report generator.
+                </p>
+
+                <div class="selection-area">
+
+                    <label for="publishStudentSelect">
+                        Select Student to Publish:
+                    </label>
+
+                    <select id="publishStudentSelect">
+                        <option value="">
+                            -- Select Student --
+                        </option>
+                    </select>
+
+                    <button
+                        type="button"
+                        id="publishSingleResult"
+                    >
+                        Publish Selected Result
+                    </button>
+
+                    <button
+                        type="button"
+                        id="publishAllResults"
+                    >
+                        Publish All Results
+                    </button>
+
+                </div>
+
+                <p
+                    id="publishResultsStatus"
+                    style="margin-top:15px;"
+                ></p>
+
+                <div
+                    id="publishedResultInfo"
+                    style="display:none; margin-top:15px;"
+                >
+                </div>
+
+            </section>
+          
+
+    
+<!-- =================================
+                 REPORT OUTPUT
+            ================================= -->
+
+            <div id="reportOutput">
+<div class="print-button-container">
+    <button type="button" id="printReportButton" class="print-report-button">
+        🖨️ Print Report
+    </button>
+</div>
+
+<div id="reportContainer"></div>
+</div>
+
+        </main>
+
+
+
+      
+        
+
+
+    </div>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="script.js?v=1"></script>
+<script src="overrides.js?v=1"></script>
+<script src="extras.js?v=1"></script>
+</body>
+</html>
