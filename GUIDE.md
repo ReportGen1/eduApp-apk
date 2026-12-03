@@ -38,15 +38,26 @@ To rebuild later: Actions > Build Android APK > Run workflow.
 Change files in `web/`, commit and push. Each push builds a new APK. Install it over the old one.
 
 ## What works offline
-- The whole app opens and every screen loads without internet (all pages and libraries are inside the APK).
-- Data kept on the phone by the app (entered students and scores in progress, generated reports) is available offline.
-- Printing and saving PDF/Excel work offline (native print plugin, file saving and share sheet).
+- The whole app opens and every screen loads without internet (pages and libraries are inside the APK).
+- You stay signed in: sign in once while online and the app opens offline afterwards.
+- Everything you have opened before is kept on the phone and can be viewed offline.
+- Changes (classes, school info, class list, attendance, scores, timetable, generated-report records) are saved on the
+  phone and uploaded automatically when the internet returns. A small badge at the bottom-left shows
+  "Offline", "waiting to sync", or "Syncing", and a message appears when everything is uploaded.
+- Printing and saving PDF/Excel work offline.
 
 ## What still needs internet
 - First sign-in, sign-up, forgot password.
-- Saving to or loading from Supabase (classes, school info, class list, attendance, timetable, publishing results, dashboard).
-Work done offline is not queued to sync automatically. Reconnect and save again.
+- Publishing results (the PIN is created by the server), uploading school logo and student photos.
+- Opening a section for the very first time (nothing saved on the phone yet).
+If two devices change the same record, the one that syncs last wins. If the server rejects a change,
+the badge turns red; tap it to see why.
 
 ## Notes
 - This is a debug APK, fine for your own use. Google Play needs a signed release build (ask me for that step).
 - Google Fonts need internet; offline the app uses a standard font.
+
+## App icon
+Your icon is already included: `assets/icon.png` is the source and the Android sizes are in `android-extras/res/`.
+The build installs them automatically, so the APK uses your icon on the home screen and app list.
+To change it later, replace the files in `android-extras/res/mipmap-*` and push again.
