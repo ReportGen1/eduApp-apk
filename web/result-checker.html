@@ -766,6 +766,27 @@
             >
 
 
+            <label for="resultType">
+                Result type
+            </label>
+
+            <select id="resultType">
+
+                <option value="endterm">
+                    End of Term Result
+                </option>
+
+                <option value="midterm">
+                    Mid-Term Assessment
+                </option>
+
+            </select>
+
+            <small id="resultTypeNote" style="display:none;margin:-6px 0 10px;opacity:.75;">
+                Use the PIN given for the mid-term result.
+            </small>
+
+
             <label for="term">
                 Term
             </label>
@@ -1550,12 +1571,20 @@ function renderExtraDetails(data, subjects, isCumulative) {
         if (showRemark) row.appendChild(el("td", "", subject.remark || ""));
     });
 
+    /* Mid-term: core columns that do not count are hidden. */
+    var hiddenCore = 0;
+    if (extra.report_type === "midterm" && Array.isArray(extra.mid_term)) {
+        ["1st CA", "2nd CA", "Exams"].forEach(function (name) {
+            if (extra.mid_term.indexOf(name) === -1) hiddenCore++;
+        });
+    }
+
     /* Overall total row */
     var foot = document.getElementById("subjectResultsFoot");
     if (foot && has(extra.overall_total)) {
         var tr = el("tr");
         var th1 = el("th", "", "OVERALL TOTAL");
-        th1.colSpan = 4 + extraCount;
+        th1.colSpan = 4 + extraCount - hiddenCore;
         var th2 = el("th", "", String(extra.overall_total));
         th2.colSpan = 3 + (showAvg ? 1 : 0) + (showRemark ? 1 : 0);
         tr.appendChild(th1); tr.appendChild(th2);
@@ -1797,10 +1826,24 @@ function displayResult(
         result.session || "";
 
 
+    var isMidTerm =
+        /\s*mid-term\s*$/i.test(String(result.term || "")) ||
+        !!(data.extra && data.extra.report_type === "midterm");
+
     document.getElementById(
         "resultTerm"
     ).textContent =
-        result.term || "";
+        isMidTerm
+            ? String(result.term || "").replace(/\s*mid-term\s*$/i, "") + " (Mid-Term Assessment)"
+            : (result.term || "");
+
+    var resultHeading =
+        document.querySelector("#resultArea .school-header h3");
+
+    if (resultHeading) {
+        resultHeading.textContent =
+            isMidTerm ? "MID-TERM ASSESSMENT RESULT" : "STUDENT RESULT";
+    }
 
 
     /*
@@ -1869,6 +1912,23 @@ function displayResult(
 
     const extraList = isCumulative ? [] : getPublishedExtraList(data, subjects);
     renderExtraAssessmentHeaders(extraList);
+
+    /* Mid-term: show only the assessments that count. */
+    var midNames =
+        isMidTerm && data.extra && Array.isArray(data.extra.mid_term)
+            ? data.extra.mid_term
+            : null;
+
+    var coreShown = [
+        !midNames || midNames.indexOf("1st CA") !== -1,
+        !midNames || midNames.indexOf("2nd CA") !== -1,
+        !midNames || midNames.indexOf("Exams") !== -1
+    ];
+
+    ["thCa1", "thCa2", "thExam"].forEach(function (id, i) {
+        var th = document.getElementById(id);
+        if (th) th.style.display = coreShown[i] ? "" : "none";
+    });
 
 
     subjects.forEach(
@@ -1941,6 +2001,15 @@ function displayResult(
 
                 }
             );
+
+
+            if (!isCumulative) {
+                coreShown.forEach(function (shown, i) {
+                    if (!shown && row.children[i + 1]) {
+                        row.children[i + 1].style.display = "none";
+                    }
+                });
+            }
 
 
             subjectBody.appendChild(
@@ -2042,6 +2111,18 @@ resultCheckerForm.addEventListener(
             );
 
 
+        /* A mid-term result is stored as "<Term> Mid-Term". */
+        const resultTypeEl =
+            document.getElementById("resultType");
+
+        const termToCheck =
+            resultTypeEl &&
+            resultTypeEl.value === "midterm" &&
+            term.toLowerCase() !== "cumulative"
+                ? term + " Mid-Term"
+                : term;
+
+
         /*
          * BASIC VALIDATION
          */
@@ -2124,7 +2205,7 @@ resultCheckerForm.addEventListener(
                             session,
 
                         p_term:
-                            term
+                            termToCheck
 
                     }
                 );
@@ -2212,6 +2293,34 @@ resultCheckerForm.addEventListener(
 );
 
 
+
+
+/* =====================================================
+   RESULT TYPE (End of Term / Mid-Term Assessment)
+   A cumulative (annual) result has no mid-term version.
+===================================================== */
+
+(function () {
+    var typeSelect = document.getElementById("resultType");
+    var termSelect = document.getElementById("term");
+    var note = document.getElementById("resultTypeNote");
+    if (!typeSelect || !termSelect) return;
+
+    function refresh() {
+        var isMid = typeSelect.value === "midterm";
+        Array.prototype.forEach.call(termSelect.options, function (option) {
+            if (option.value === "Cumulative") option.disabled = isMid;
+        });
+        if (isMid && termSelect.value === "Cumulative") termSelect.value = "";
+        if (note) note.style.display = isMid ? "block" : "none";
+    }
+
+    typeSelect.addEventListener("change", refresh);
+    resultCheckerForm.addEventListener("reset", function () {
+        setTimeout(refresh, 0);
+    });
+    refresh();
+})();
 
 
 /* =====================================================
