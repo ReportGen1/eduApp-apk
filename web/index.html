@@ -11,7 +11,6 @@
     >
 
     <title>School Manager</title>
-<link rel="icon" href="icon-192.png">
 
 
     <!-- =========================================
@@ -1037,6 +1036,41 @@ body.srg-staff-mode:not(.srg-role-subject):not(.srg-subject-entry) #srg-step-1b 
     font-weight: 700;
     text-decoration: underline;
 }
+
+/* Android app download */
+.srg-apk-block {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--srg-line);
+    text-align: center;
+}
+.srg-apk-block span {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    color: var(--srg-ink-soft);
+}
+.srg-apk-btn {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px 18px;
+    font-family: 'Public Sans', system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    color: var(--srg-green);
+    background: rgba(36, 65, 58, 0.08);
+    border: 1.5px solid var(--srg-green);
+    border-radius: var(--srg-radius);
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+.srg-apk-btn:hover,
+.srg-apk-btn:focus-visible {
+    background: rgba(36, 65, 58, 0.16);
+    transform: translateY(-1px);
+}
 </style>
 
 </head>
@@ -1047,6 +1081,7 @@ body.srg-staff-mode:not(.srg-role-subject):not(.srg-subject-entry) #srg-step-1b 
 <button type="button" class="srg-menu-toggle" id="srgMenuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="srgMenu"><span></span><span></span><span></span></button>
 <ul class="srg-menu" id="srgMenu">
 <li><a href="result-checker.html" class="srg-menu-public">🔎 Check result</a></li>
+<li class="srg-apk-link"><a href="https://github.com/reportgen1/eduApp-apk/releases/latest/download/school-manager-apk.apk" class="srg-menu-public" rel="noopener">📱 Download Android app</a></li>
 <li class="srg-group-home"><a href="#authSection" class="srg-menu-cta">Sign in / Sign up</a></li>
 <li class="srg-group-app srg-menu-label">Your workspace</li>
 <li class="srg-group-app"><a href="dashboard.html">📊 Dashboard</a></li>
@@ -1066,6 +1101,19 @@ body.srg-staff-mode:not(.srg-role-subject):not(.srg-subject-entry) #srg-step-1b 
 <li class="srg-group-app"><a href="result-checker.html">🔎 Check result (public page)</a></li>
 </ul></div></nav>
 
+
+    <!-- =========================================
+         SUBSCRIPTION EXPIRED / STATUS SCREEN
+         (script.js shows this when access has ended)
+    ========================================= -->
+
+    <section id="subscriptionPlans" class="card subscription-section" style="display:none;">
+        <h2>Subscription</h2>
+        <div id="subscriptionStatus" class="subscription-status">
+            Checking subscription status...
+        </div>
+    </section>
+
 <section id="authSection" class="card srg-get-started"><div class="srg-get-started-inner">
 <h2>Get started</h2>
 <p id="authMessage">Create an account, or sign in if you already have one.</p>
@@ -1074,6 +1122,7 @@ body.srg-staff-mode:not(.srg-role-subject):not(.srg-subject-entry) #srg-step-1b 
 <div class="srg-auth-buttons"><button id="signUpButton">Create Account</button><button id="signInButton">Sign in</button></div>
 <button type="button" class="forgot-button" id="forgotPasswordButton" onclick="forgotPassword()">Forgot Password?</button>
 <p id="authStatus"></p>
+<div class="srg-apk-block srg-apk-link"><span>Prefer using it on your phone?</span><a href="https://github.com/reportgen1/eduApp-apk/releases/latest/download/school-manager-apk.apk" class="srg-apk-btn" rel="noopener">📱 Download Android app</a></div>
 </div></section>
 
 <div id="resetPasswordSection" class="card" style="display:none; max-width:480px; margin:20px auto; padding:20px;">
@@ -1672,12 +1721,63 @@ body.srg-staff-mode:not(.srg-role-subject):not(.srg-subject-entry) #srg-step-1b 
     </div>
 
     
+
+    <!-- =========================================
+         FOOTER
+    ========================================= -->
+
+    <footer>
+
+    <p>
+        Student Report Generator
+    </p>
+
+    <p>
+        © 2026 Ibrahim Abdullahi
+    </p>
+
+    <p class="srg-footer-contact">
+        <strong>Contact &amp; Support:</strong>
+        <a href="tel:07030477086">📞 07030477086</a>
+        &nbsp;|&nbsp;
+        <a href="https://wa.me/2347030477086" target="_blank" rel="noopener">💬 WhatsApp</a>
+    </p>
+
+    <p>
+        <a href="https://chat.whatsapp.com/KR3b79MPLMXGmypMBxf2Dc?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer"
+           style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;">
+            <svg class="srg-wa-logo" width="22" height="22" viewBox="0 0 32 32" role="img" aria-label="WhatsApp" style="flex:none;vertical-align:middle;"><circle cx="16" cy="16" r="16" fill="#25D366"/><path fill="#fff" d="M16 6.4a9.5 9.5 0 0 0-8.2 14.3l-1.3 4.8 4.9-1.3A9.5 9.5 0 1 0 16 6.4zm0 1.8a7.7 7.7 0 1 1-4 14.3l-.3-.2-2.9.8.8-2.8-.2-.3A7.7 7.7 0 0 1 16 8.2z"/><path fill="#fff" d="M12.7 11.6c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.2 2.4.9 2.9.7 3.4.7s1.7-.7 1.9-1.4c.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3l-2-1c-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5z"/></svg> Need help? Join our WhatsApp group
+        </a>
+    </p>
+
+    <p>
+        <a href="terms.html">Terms of Service</a>
+        &nbsp;|&nbsp;
+        <a href="privacy.html">Privacy Policy</a>
+        &nbsp;|&nbsp;
+        <a href="refund.html">Refund Policy</a>
+        &nbsp;|&nbsp;
+        <a href="faq.html">FAQ</a>
+    </p>
+
+</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="offline.js?v=1"></script>
 <script src="script.js?v=1"></script>
 <script src="overrides.js?v=1"></script>
 <script src="extras.js?v=1"></script>
-    <script src="drive-backup.js?v=1"></script>
+<script>
+/* No need to offer the APK download inside the Android app itself */
+(function () {
+    try {
+        if (window.Capacitor && typeof Capacitor.isNativePlatform === "function" && Capacitor.isNativePlatform()) {
+            var s = document.createElement("style");
+            s.textContent = ".srg-apk-link{display:none !important}";
+            document.head.appendChild(s);
+        }
+    } catch (e) {}
+})();
+</script>
 </body>
 </html>

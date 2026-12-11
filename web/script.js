@@ -4913,6 +4913,23 @@ supabaseClient.auth.onAuthStateChange(
    DISPLAY SUBSCRIPTION
    ========================================================= */
 
+/* =========================================================
+   SUPPORT CONTACT (shown when a subscription has expired)
+   ========================================================= */
+
+function supportContactHtml() {
+    return `
+        <strong>Your subscription has expired.</strong>
+        Please contact support to renew:
+        <br><br>
+        📞 <a href="tel:07030477086">07030477086</a>
+        &nbsp;|&nbsp;
+        💬 <a href="https://wa.me/2347030477086" target="_blank" rel="noopener">WhatsApp</a>
+        <br>
+        ✉️ <a href="mailto:abdullahiibraheem075@gmail.com">abdullahiibraheem075@gmail.com</a>
+    `;
+}
+
 function displaySubscriptionStatus(
     subscription,
     user
@@ -4975,8 +4992,7 @@ function displaySubscriptionStatus(
 
             <br><br>
 
-            Please choose a subscription plan
-            to access the Student Report Generator.
+            ${supportContactHtml()}
 
         `;
 
@@ -5287,7 +5303,7 @@ function displaySubscriptionStatus(
             <br>
             <strong>Expired:</strong> ${escapeHTML(expiryText)}
             <br><br>
-            Your free trial has ended. Please choose a paid subscription plan to continue.
+            ${supportContactHtml()}
         `;
         return;
     }
@@ -5336,8 +5352,7 @@ function displaySubscriptionStatus(
 
             <br><br>
 
-            Please renew your subscription
-            to continue using the system.
+            ${supportContactHtml()}
 
         `;
 
@@ -5371,7 +5386,7 @@ function displaySubscriptionStatus(
 
         <br><br>
 
-        Please choose a subscription plan.
+        ${supportContactHtml()}
 
     `;
 
@@ -17458,7 +17473,7 @@ function canGenerateReports(
         const expiry = new Date(currentSubscription.expires_at);
         if (!Number.isFinite(expiry.getTime()) || expiry <= new Date()) {
             alert(
-                "🎁 Your 7-day free trial has expired.\n\nPlease choose a paid subscription plan to continue."
+                "Your subscription has expired.\n\nPlease contact support to renew: 07030477086 (call or WhatsApp)."
             );
             return false;
         }
